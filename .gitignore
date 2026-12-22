@@ -1,0 +1,12 @@
+target/
+data/
+.idea/
+*.iml
+.vscode/
+
+.metadata/
+.settings/
+.project
+.classpath
+.factorypath
+bin/

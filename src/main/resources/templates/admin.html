@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body><nav th:replace="~{layout :: nav}"></nav><main>
+<h1>Administration</h1>
+<p th:text="|Stages : ${stages.size()}, avancement moyen : ${moyenne} %, travaux terminés : ${termines}|"></p>
+<h2>Affecter un stage</h2>
+<form method="post" th:action="@{/admin/stages}">
+<select name="etudiant" required><option value="">Étudiant</option><option th:each="x : ${etudiants}" th:value="${x.id}" th:text="${x.nom}"></option></select>
+<select name="enseignant" required><option value="">Enseignant</option><option th:each="x : ${enseignants}" th:value="${x.id}" th:text="${x.nom}"></option></select>
+<select name="entreprise" required><option value="">Entreprise</option><option th:each="x : ${entreprises}" th:value="${x.id}" th:text="${x.nom}"></option></select>
+<input name="sujet" placeholder="Sujet du stage" maxlength="200" required><button>Affecter</button></form>
+<table><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Encadrant</th><th>Avancement</th></tr>
+<tr th:each="s : ${stages}"><td th:text="${s.etudiant.nom}"></td><td th:text="${s.sujet}"></td><td th:text="${s.entreprise.nom}"></td><td th:text="${s.enseignant.nom}"></td><td th:text="|${s.avancement} %|"></td></tr></table>
+</main></body></html>

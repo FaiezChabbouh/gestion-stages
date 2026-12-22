@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body><nav th:replace="~{layout :: nav}"></nav><main>
+<h1>Étudiants affectés</h1>
+<p th:if="${stages.isEmpty()}">Aucun étudiant affecté pour le moment.</p>
+<table><tr th:each="s : ${stages}"><td th:text="${s.etudiant.nom}"></td><td th:text="${s.sujet}"></td><td th:text="|${s.avancement} %|"></td>
+<td><a th:href="@{/enseignant/stages/{i}(i=${s.id})}">Suivre le stage</a></td></tr></table>
+</main></body></html>

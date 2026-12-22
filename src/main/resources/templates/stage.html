@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body><nav th:replace="~{layout :: nav}"></nav><main>
+<h1 th:text="${s.sujet}"></h1>
+<p th:text="|Étudiant : ${s.etudiant.nom}. Entreprise : ${s.entreprise.nom}. Encadrant : ${s.enseignant.nom}.|"></p>
+<p><progress max="100" th:value="${s.avancement}"></progress> <span th:text="|${s.avancement} %|"></span></p>
+<form method="post" th:action="@{/{r}/stages/{i}(r=${role},i=${s.id})}">
+<select name="type"><option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option></select>
+<input type="date" name="date">
+<input th:if="${role == 'etudiant'}" type="number" name="avancement" min="0" max="100" placeholder="Avancement %">
+<textarea name="texte" placeholder="Description ou lien du livrable" maxlength="1000" required></textarea><button>Ajouter</button></form>
+<table><tr th:each="x : ${s.suivis}"><td th:text="${x.date}"></td><td th:text="${x.type}"></td><td th:text="${x.texte}"></td>
+<td th:text="${x.valide} ? 'Validée'"></td>
+<td th:if="${role == 'enseignant'}">
+<form method="post" th:if="${x.type.name() == 'ETAPE' and !x.valide}" th:action="@{/enseignant/stages/{i}/suivis/{x}/valider(i=${s.id},x=${x.id})}"><button>Valider</button></form>
+<form method="post" th:action="@{/enseignant/stages/{i}/suivis/{x}/retirer(i=${s.id},x=${x.id})}"><button>Retirer</button></form></td></tr></table>
+</main></body></html>

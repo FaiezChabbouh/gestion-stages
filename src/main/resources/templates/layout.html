@@ -1,0 +1,12 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestion des stages</title>
+<style>
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#f5f7fa;color:#17263a}
+nav{background:#0b4a80;padding:14px 24px;border-bottom:4px solid #c79a2b}nav a{color:#fff;margin-right:20px;text-decoration:none}
+main{max-width:900px;margin:auto;padding:24px;overflow-x:auto}a{color:#0b4a80}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:10px;border-bottom:1px solid #dde3ea;text-align:left}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}td form{margin:0}
+input,select,textarea,button{font:inherit;padding:8px;border:1px solid #b8c3d1;border-radius:4px}
+button{background:#0b4a80;color:#fff;cursor:pointer}progress{accent-color:#c79a2b}.erreur{color:#a32020}
+</style></head>
+<body><nav th:fragment="nav"><a href="/">Accueil</a><a href="/admin">Administration</a><a href="/admin/etudiants">Étudiants</a><a href="/admin/enseignants">Enseignants</a><a href="/admin/entreprises">Entreprises</a></nav></body></html>

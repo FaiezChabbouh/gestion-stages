@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body><nav th:replace="~{layout :: nav}"></nav><main>
+<h1>Gestion des stages</h1>
+<p class="erreur" th:if="${param.sansStage}">Aucun stage n’est encore affecté à cet étudiant.</p>
+<p><a href="/admin">Espace administrateur pédagogique</a></p>
+<h2>Espace enseignant</h2><ul><li th:each="e : ${enseignants}"><a th:href="@{/enseignants/{i}(i=${e.id})}" th:text="${e.nom}"></a></li></ul>
+<h2>Espace étudiant</h2><ul><li th:each="e : ${etudiants}"><a th:href="@{/etudiants/{i}(i=${e.id})}" th:text="${e.nom}"></a></li></ul>
+</main></body></html>

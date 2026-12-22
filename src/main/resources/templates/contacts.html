@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head}"></head>
+<body><nav th:replace="~{layout :: nav}"></nav><main>
+<h1 th:text="${#strings.capitalize(type)}"></h1>
+<p class="erreur" th:if="${erreur}" th:text="${erreur}"></p>
+<form method="post" th:action="@{/admin/{t}(t=${type})}" th:object="${form}">
+<input type="hidden" th:field="*{id}"><input th:field="*{nom}" placeholder="Nom"><input th:field="*{email}" placeholder="E-mail"><button>Enregistrer</button>
+<p class="erreur" th:if="${#fields.hasErrors('*')}">Saisissez un nom et une adresse e-mail valide.</p></form>
+<table><tr th:each="c : ${liste}"><td th:text="${c.nom}"></td><td th:text="${c.email}"></td>
+<td><a th:href="@{/admin/{t}(t=${type},id=${c.id})}">Modifier</a></td>
+<td><form method="post" th:action="@{/admin/{t}/{i}/supprimer(t=${type},i=${c.id})}"><button>Supprimer</button></form></td></tr></table>
+</main></body></html>
