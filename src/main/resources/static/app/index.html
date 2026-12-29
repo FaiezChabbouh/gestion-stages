@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des stages IIT</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">IIT</div>
+      <div><strong>Gestion des stages</strong><span>IIT</span></div>
+    </div>
+    <nav class="nav" aria-label="Navigation principale">
+      <button class="nav-link active" data-view="dashboard"><span>▦</span> Tableau de bord</button>
+      <button class="nav-link" data-view="etudiants"><span>♟</span> Étudiants</button>
+      <button class="nav-link" data-view="enseignants"><span>◆</span> Enseignants</button>
+      <button class="nav-link" data-view="entreprises"><span>▰</span> Entreprises</button>
+      <button class="nav-link" data-view="stages"><span>□</span> Stages</button>
+      <button class="nav-link" data-view="enseignant"><span>◉</span> Espace enseignant</button>
+      <button class="nav-link" data-view="etudiant"><span>●</span> Espace étudiant</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-button" id="menuButton" aria-label="Ouvrir le menu">☰</button>
+      <div>
+        <p class="eyebrow">Plateforme académique</p>
+        <h1 id="pageTitle">Tableau de bord</h1>
+      </div>
+      <div class="topbar-badge"><span class="status-dot"></span> API connectée</div>
+    </header>
+
+    <div class="content">
+      <section class="view active" id="dashboard-view">
+        <div class="stats-grid" id="statsGrid">
+          <article class="stat-card"><div class="stat-icon blue">□</div><div><p>Stages</p><strong id="statStages">—</strong></div></article>
+          <article class="stat-card"><div class="stat-icon orange">◔</div><div><p>Avancement moyen</p><strong id="statProgress">—</strong></div></article>
+          <article class="stat-card"><div class="stat-icon green">✓</div><div><p>Stages terminés</p><strong id="statDone">—</strong></div></article>
+          <article class="stat-card"><div class="stat-icon violet">♟</div><div><p>Étudiants</p><strong id="statStudents">—</strong></div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header"><div><p class="eyebrow">Analyse</p><h2>Répartition des avancements</h2></div></div>
+            <div class="bar-chart" id="progressChart"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><p class="eyebrow">Synthèse</p><h2>Contacts enregistrés</h2></div></div>
+            <div class="mini-list" id="contactSummary"></div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-header"><div><p class="eyebrow">Suivi global</p><h2>Derniers stages</h2></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Avancement</th></tr></thead><tbody id="dashboardStages"></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="view" id="etudiants-view">
+        <div class="section-toolbar">
+          <input type="search" class="search-input" id="studentSearch" placeholder="Rechercher un étudiant..." aria-label="Rechercher un étudiant">
+          <button class="btn primary" data-add-contact="etudiants">+ Ajouter un étudiant</button>
+        </div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Actions</th></tr></thead><tbody id="studentTable"></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="enseignants-view">
+        <div class="section-toolbar">
+          <input type="search" class="search-input" id="teacherSearch" placeholder="Rechercher un enseignant..." aria-label="Rechercher un enseignant">
+          <button class="btn primary" data-add-contact="enseignants">+ Ajouter un enseignant</button>
+        </div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Actions</th></tr></thead><tbody id="teacherTable"></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="entreprises-view">
+        <div class="section-toolbar">
+          <input type="search" class="search-input" id="companySearch" placeholder="Rechercher une entreprise..." aria-label="Rechercher une entreprise">
+          <button class="btn primary" data-add-contact="entreprises">+ Ajouter une entreprise</button>
+        </div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Actions</th></tr></thead><tbody id="companyTable"></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="stages-view">
+        <div class="section-toolbar">
+          <input type="search" class="search-input" id="stageSearch" placeholder="Rechercher un stage..." aria-label="Rechercher un stage">
+          <button class="btn primary" id="addStageButton">+ Affecter un stage</button>
+        </div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Étudiant</th><th>Entreprise</th><th>Encadrant</th><th>Sujet</th><th>Avancement</th><th>Actions</th></tr></thead><tbody id="stageTable"></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="enseignant-view">
+        <article class="panel filter-panel">
+          <label for="teacherSelect">Choisir un enseignant</label>
+          <select id="teacherSelect"></select>
+        </article>
+        <div class="section-toolbar">
+          <h2 class="section-title">Étudiants affectés</h2>
+          <button class="btn primary" id="addTeacherFollowUp" disabled>+ Ajouter un suivi</button>
+        </div>
+        <article class="panel"><div class="table-wrap"><table><thead><tr><th>Étudiant</th><th>Sujet</th><th>Avancement</th><th>Action</th></tr></thead><tbody id="teacherStudents"></tbody></table></div></article>
+        <article class="panel" id="teacherHistoryPanel" hidden>
+          <div class="panel-header"><div><p class="eyebrow">Historique</p><h2 id="teacherHistoryTitle">Suivis du stage</h2></div></div>
+          <div id="teacherHistory" class="timeline"></div>
+        </article>
+      </section>
+
+      <section class="view" id="etudiant-view">
+        <article class="panel filter-panel">
+          <label for="studentSelect">Choisir un étudiant</label>
+          <select id="studentSelect"></select>
+        </article>
+        <div id="studentWorkspace"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header"><h2 id="modalTitle">Fenêtre</h2><button class="icon-button" id="modalClose" aria-label="Fermer">×</button></div>
+      <div id="modalBody"></div>
+    </section>
+  </div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
