@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.iit.stages.api.dto.ContactDTO;
 import tn.iit.stages.model.Contact;
 import tn.iit.stages.service.GestionService;
+import tn.iit.stages.service.AuthService;
 
 @RestController
 @RequestMapping("/api")
@@ -17,6 +18,7 @@ import tn.iit.stages.service.GestionService;
 public class ContactRestController {
 
     private final GestionService service;
+    private final AuthService authService;
 
     @GetMapping("/{type:etudiants|enseignants|entreprises}")
     public List<ContactDTO> liste(@PathVariable String type) {
@@ -37,6 +39,12 @@ public class ContactRestController {
             @PathVariable String type,
             @Valid @RequestBody ContactDTO contact) {
         service.enregistrer(type, null, contact.nom(), contact.email());
+        Contact cree = service.contacts(type).stream()
+                .filter(c -> c.getEmail().equalsIgnoreCase(contact.email()))
+                .findFirst()
+                .orElseThrow();
+        authService.connecterContact(type, contact.email(), contact.motDePasse(),
+                contact.nom(), cree.getId());
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
@@ -46,6 +54,8 @@ public class ContactRestController {
             @PathVariable Long id,
             @Valid @RequestBody ContactDTO contact) {
         service.enregistrer(type, id, contact.nom(), contact.email());
+        authService.connecterContact(type, contact.email(), contact.motDePasse(),
+                contact.nom(), id);
         return ResponseEntity.noContent().build();
     }
 

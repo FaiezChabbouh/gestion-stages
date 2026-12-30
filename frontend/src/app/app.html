@@ -1,0 +1,315 @@
+@if (!authenticated) {
+  <main class="login-page">
+    <section class="login-card">
+      <div class="login-brand"><span>IIT</span><div><strong>Gestion des stages</strong><small>Connexion sécurisée</small></div></div>
+      <h1>Bienvenue</h1>
+      <p>Choisissez votre espace et connectez-vous.</p>
+      <div class="role-selector">
+        <button [class.active]="loginRole === 'admin'" (click)="loginRole = 'admin'">Administrateur</button>
+        <button [class.active]="loginRole === 'enseignant'" (click)="loginRole = 'enseignant'">Enseignant</button>
+        <button [class.active]="loginRole === 'etudiant'" (click)="loginRole = 'etudiant'">Étudiant</button>
+      </div>
+      <form class="login-form" (ngSubmit)="login()">
+        <label>{{ loginRole === 'admin' ? 'Identifiant' : 'Adresse email' }}<input [(ngModel)]="loginIdentifiant" name="identifiant" [type]="loginRole === 'admin' ? 'text' : 'email'" required autocomplete="username"></label>
+        <label>Mot de passe<input [(ngModel)]="loginMotDePasse" name="motDePasse" type="password" required autocomplete="current-password"></label>
+        <button class="btn primary login-button" type="submit">Se connecter</button>
+      </form>
+      @if (notification) { <div class="login-notification" [class.error]="notification.type === 'error'">{{ notification.message }}</div> }
+    </section>
+  </main>
+} @else {
+<aside class="sidebar" [class.open]="sidebarOpen">
+  <div class="brand">
+    <span class="brand-mark">IIT</span>
+    <div><strong>Gestion des stages</strong><small>Plateforme académique</small></div>
+  </div>
+  <nav>
+    @if (currentUser?.role === 'admin') {
+      <button [class.active]="section === 'dashboard'" (click)="navigate('dashboard', 'Tableau de bord')"><span>⌂</span> Tableau de bord</button>
+      <button [class.active]="section === 'students'" (click)="navigate('students', 'Gestion des étudiants')"><span>♟</span> Étudiants</button>
+      <button [class.active]="section === 'teachers'" (click)="navigate('teachers', 'Gestion des enseignants')"><span>♙</span> Enseignants</button>
+      <button [class.active]="section === 'companies'" (click)="navigate('companies', 'Gestion des entreprises')"><span>▰</span> Entreprises</button>
+      <button [class.active]="section === 'stages'" (click)="navigate('stages', 'Gestion des stages')"><span>□</span> Stages</button>
+    }
+    @if (currentUser?.role === 'enseignant') {
+      <button class="active" (click)="navigate('teacher-space', 'Espace enseignant')"><span>◉</span> Mes étudiants</button>
+    }
+    @if (currentUser?.role === 'etudiant') {
+      <button class="active" (click)="navigate('student-space', 'Mon espace')"><span>●</span> Mon stage</button>
+    }
+  </nav>
+  <button class="logout" (click)="logout()">Déconnexion</button>
+</aside>
+
+<main>
+  <header class="topbar">
+    <button class="menu" (click)="sidebarOpen = !sidebarOpen" aria-label="Ouvrir le menu">☰</button>
+    <div><p>Plateforme académique</p><h1>{{ pageTitle }}</h1></div>
+    <div class="connected"><span></span> API connectée</div>
+  </header>
+
+  <div class="content">
+    @if (notification) {
+      <div class="notification" [class.error]="notification.type === 'error'">{{ notification.message }}</div>
+    }
+
+    @if (section === 'dashboard') {
+      <section class="stats">
+        <article><span class="icon blue">□</span><div><p>Stages</p><strong>{{ stats.nombreStages }}</strong></div></article>
+        <article><span class="icon amber">◔</span><div><p>Avancement moyen</p><strong>{{ stats.avancementMoyen }}%</strong></div></article>
+        <article><span class="icon green">✓</span><div><p>Stages terminés</p><strong>{{ stats.nombreStagesTermines }}</strong></div></article>
+        <article><span class="icon violet">♟</span><div><p>Étudiants</p><strong>{{ students.length }}</strong></div></article>
+      </section>
+
+      <div class="dashboard-grid">
+        <article class="panel chart-panel">
+          <header><div><p>Analyse</p><h2>Répartition des avancements</h2></div></header>
+          <div class="chart">
+            @for (item of [
+              {label: '0-25', value: distribution('0-25')},
+              {label: '26-50', value: distribution('26-50')},
+              {label: '51-75', value: distribution('51-75')},
+              {label: '76-100', value: distribution('76-100')}
+            ]; track item.label) {
+              <div class="chart-column">
+                <div class="bar" [style.height.px]="chartHeight(item.value)">
+                  <span>{{ item.value }}</span>
+                </div>
+                <small>{{ item.label }}</small>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="panel">
+          <header><div><p>Synthèse</p><h2>Contacts enregistrés</h2></div></header>
+          <div class="summary-row"><span>Étudiants</span><strong>{{ students.length }}</strong></div>
+          <div class="summary-row"><span>Enseignants</span><strong>{{ teachers.length }}</strong></div>
+          <div class="summary-row"><span>Entreprises</span><strong>{{ companies.length }}</strong></div>
+        </article>
+      </div>
+
+      <article class="panel">
+        <header><div><p>Suivi global</p><h2>Stages enregistrés</h2></div></header>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Avancement</th></tr></thead>
+            <tbody>
+              @for (stage of stages; track stage.id) {
+                <tr>
+                  <td>{{ stage.etudiant.nom }}</td><td>{{ stage.sujet }}</td><td>{{ stage.entreprise.nom }}</td>
+                  <td><div class="progress"><span [style.width.%]="stage.avancement" [class.done]="stage.avancement === 100"></span><b>{{ stage.avancement }}%</b></div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    }
+
+    @if (section === 'students' || section === 'teachers' || section === 'companies') {
+      <div class="toolbar">
+        <input type="search" [(ngModel)]="contactSearch" placeholder="Rechercher..." [attr.aria-label]="'Rechercher'">
+        @if (section === 'students') { <button class="btn primary" (click)="openContactModal('etudiants')">+ Ajouter un étudiant</button> }
+        @if (section === 'teachers') { <button class="btn primary" (click)="openContactModal('enseignants')">+ Ajouter un enseignant</button> }
+        @if (section === 'companies') { <button class="btn primary" (click)="openContactModal('entreprises')">+ Ajouter une entreprise</button> }
+      </div>
+      <article class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Actions</th></tr></thead>
+            <tbody>
+              @if (section === 'students') {
+                @for (contact of filteredStudents; track contact.id) {
+                  <tr><td>{{ contact.id }}</td><td>{{ contact.nom }}</td><td>{{ contact.email }}</td><td class="actions">
+                    <button class="btn ghost" (click)="openContactModal('etudiants', contact)">Modifier</button>
+                    <button class="btn danger" (click)="deleteContact('etudiants', contact.id!)">Supprimer</button>
+                  </td></tr>
+                }
+              }
+              @if (section === 'teachers') {
+                @for (contact of filteredTeachers; track contact.id) {
+                  <tr><td>{{ contact.id }}</td><td>{{ contact.nom }}</td><td>{{ contact.email }}</td><td class="actions">
+                    <button class="btn ghost" (click)="openContactModal('enseignants', contact)">Modifier</button>
+                    <button class="btn danger" (click)="deleteContact('enseignants', contact.id!)">Supprimer</button>
+                  </td></tr>
+                }
+              }
+              @if (section === 'companies') {
+                @for (contact of filteredCompanies; track contact.id) {
+                  <tr><td>{{ contact.id }}</td><td>{{ contact.nom }}</td><td>{{ contact.email }}</td><td class="actions">
+                    <button class="btn ghost" (click)="openContactModal('entreprises', contact)">Modifier</button>
+                    <button class="btn danger" (click)="deleteContact('entreprises', contact.id!)">Supprimer</button>
+                  </td></tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    }
+
+    @if (section === 'stages') {
+      <div class="toolbar">
+        <input type="search" [(ngModel)]="stageSearch" placeholder="Rechercher un stage...">
+        <button class="btn primary" (click)="openStageModal()">+ Affecter un stage</button>
+      </div>
+      <article class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Étudiant</th><th>Entreprise</th><th>Encadrant</th><th>Sujet</th><th>Avancement</th><th>Actions</th></tr></thead>
+            <tbody>
+              @for (stage of filteredStages; track stage.id) {
+                <tr>
+                  <td>{{ stage.id }}</td><td>{{ stage.etudiant.nom }}</td><td>{{ stage.entreprise.nom }}</td><td>{{ stage.enseignant.nom }}</td><td>{{ stage.sujet }}</td>
+                  <td><div class="progress"><span [style.width.%]="stage.avancement" [class.done]="stage.avancement === 100"></span><b>{{ stage.avancement }}%</b></div></td>
+                  <td class="actions">
+                    <button class="btn ghost" (click)="openStageDetails(stage.id)">Détails</button>
+                    <button class="btn primary" (click)="openStageModal(stage)">Modifier</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    }
+
+    @if (section === 'teacher-space') {
+      <article class="panel select-panel">
+        <label>Choisir un enseignant</label>
+        <select [(ngModel)]="teacherId" (ngModelChange)="loadTeacherStages()">
+          <option [ngValue]="null">Sélectionner...</option>
+          @for (teacher of teachers; track teacher.id) { <option [ngValue]="teacher.id">{{ teacher.nom }}</option> }
+        </select>
+      </article>
+      <article class="panel">
+        <header><div><p>Étudiants affectés</p><h2>Stages encadrés</h2></div></header>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Étudiant</th><th>Sujet</th><th>Avancement</th><th>Action</th></tr></thead>
+            <tbody>
+              @for (stage of teacherStages; track stage.id) {
+                <tr><td>{{ stage.etudiant.nom }}</td><td>{{ stage.sujet }}</td><td>{{ stage.avancement }}%</td>
+                  <td><button class="btn ghost" (click)="selectTeacherStage(stage)">Voir les suivis</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+      @if (selectedTeacherStage) {
+        <article class="panel">
+          <header>
+            <div><p>Historique</p><h2>{{ selectedTeacherStage.etudiant.nom }}</h2></div>
+            <button class="btn primary" (click)="openSuiviModal('enseignant', selectedTeacherStage.id)">+ Ajouter un suivi</button>
+          </header>
+          <div class="timeline">
+            @for (suivi of teacherSuivis; track suivi.id) {
+              <div class="timeline-item" [class.validated]="suivi.valide">
+                <div><span class="badge">{{ suivi.type }}</span><span class="badge" [class.validated]="suivi.valide">{{ suivi.valide ? 'Validé' : 'En attente' }}</span></div>
+                <p>{{ suivi.texte }}</p>
+                <small>{{ suivi.date || 'Sans date' }}</small>
+                <div class="actions">
+                  @if (suivi.type === 'ETAPE' && !suivi.valide) { <button class="btn success" (click)="validateSuivi(suivi)">Valider</button> }
+                  <button class="btn danger" (click)="deleteSuivi(suivi)">Supprimer</button>
+                </div>
+              </div>
+            }
+          </div>
+        </article>
+      }
+    }
+
+    @if (section === 'student-space') {
+      <article class="panel select-panel">
+        <label>Choisir un étudiant</label>
+        <select [(ngModel)]="studentId" (ngModelChange)="loadStudentStage()">
+          <option [ngValue]="null">Sélectionner...</option>
+          @for (student of students; track student.id) { <option [ngValue]="student.id">{{ student.nom }}</option> }
+        </select>
+      </article>
+      @if (studentStage) {
+        <article class="panel">
+          <header>
+            <div><p>Mon stage</p><h2>{{ studentStage.sujet }}</h2></div>
+            <button class="btn primary" (click)="openSuiviModal('etudiant', studentStage.id)">+ Ajouter une déclaration</button>
+          </header>
+          <div class="summary-row"><span>Encadrant</span><strong>{{ studentStage.enseignant.nom }}</strong></div>
+          <div class="summary-row"><span>Entreprise</span><strong>{{ studentStage.entreprise.nom }}</strong></div>
+          <div class="summary-row"><span>Avancement</span><strong>{{ studentStage.avancement }}%</strong></div>
+          <h3>Observations et recommandations</h3>
+          <div class="timeline">
+            @for (suivi of studentSuivis; track suivi.id) {
+              <div class="timeline-item">
+                <div><span class="badge">{{ suivi.type }}</span></div><p>{{ suivi.texte }}</p><small>{{ suivi.date || 'Sans date' }}</small>
+              </div>
+            }
+          </div>
+        </article>
+      } @else {
+        <article class="panel empty">Sélectionnez un étudiant ou vérifiez qu’un stage lui est affecté.</article>
+      }
+    }
+  </div>
+</main>
+
+@if (modalType) {
+  <div class="modal-backdrop" (click)="closeModal()">
+    <section class="modal" (click)="$event.stopPropagation()">
+      <header><h2>{{ modalTitle }}</h2><button class="close" (click)="closeModal()">×</button></header>
+
+      @if (modalType === 'contact') {
+        <form class="form" (ngSubmit)="saveContact()">
+          <label>Nom<input [(ngModel)]="contactForm.nom" name="nom" required maxlength="255"></label>
+          <label>Email<input [(ngModel)]="contactForm.email" name="email" type="email" required></label>
+          @if (contactType !== 'entreprises') {
+            <label>Mot de passe<input [(ngModel)]="contactForm.motDePasse" name="motDePasse" type="password" [required]="!contactForm.id" autocomplete="new-password"></label>
+          }
+          <div class="form-actions"><button type="button" class="btn ghost" (click)="closeModal()">Annuler</button><button class="btn primary">Enregistrer</button></div>
+        </form>
+      }
+
+      @if (modalType === 'stage') {
+        <form class="form" (ngSubmit)="saveStage()">
+          <label>Étudiant<select [(ngModel)]="stageForm.etudiant" name="etudiant" required><option [ngValue]="0">Sélectionner...</option>@for (student of students; track student.id) { <option [ngValue]="student.id">{{ student.nom }}</option> }</select></label>
+          <label>Enseignant<select [(ngModel)]="stageForm.enseignant" name="enseignant" required><option [ngValue]="0">Sélectionner...</option>@for (teacher of teachers; track teacher.id) { <option [ngValue]="teacher.id">{{ teacher.nom }}</option> }</select></label>
+          <label>Entreprise<select [(ngModel)]="stageForm.entreprise" name="entreprise" required><option [ngValue]="0">Sélectionner...</option>@for (company of companies; track company.id) { <option [ngValue]="company.id">{{ company.nom }}</option> }</select></label>
+          <label>Sujet<input [(ngModel)]="stageForm.sujet" name="sujet" required maxlength="255"></label>
+          <div class="form-actions"><button type="button" class="btn ghost" (click)="closeModal()">Annuler</button><button class="btn primary">Enregistrer</button></div>
+        </form>
+      }
+
+      @if (modalType === 'suivi') {
+        <form class="form" (ngSubmit)="saveSuivi()">
+          <label>Type<select [(ngModel)]="suiviForm.type" name="type" required>
+            @if (suiviRole === 'enseignant') { @for (type of teacherTypes; track type) { <option [value]="type">{{ type }}</option> } }
+            @if (suiviRole === 'etudiant') { @for (type of studentTypes; track type) { <option [value]="type">{{ type }}</option> } }
+          </select></label>
+          <label>Date<input [(ngModel)]="suiviForm.date" name="date" type="date"></label>
+          <label>Description<textarea [(ngModel)]="suiviForm.texte" name="texte" required maxlength="1000"></textarea></label>
+          @if (suiviForm.type === 'AVANCEMENT') {
+            <label>Avancement (0 à 100)<input [(ngModel)]="suiviForm.avancement" name="avancement" type="number" min="0" max="100" required></label>
+          }
+          <div class="form-actions"><button type="button" class="btn ghost" (click)="closeModal()">Annuler</button><button class="btn primary">Ajouter</button></div>
+        </form>
+      }
+
+      @if (modalType === 'details' && detailStage) {
+        <div class="detail-content">
+          <div class="summary-row"><span>Étudiant</span><strong>{{ detailStage.etudiant.nom }}</strong></div>
+          <div class="summary-row"><span>Enseignant</span><strong>{{ detailStage.enseignant.nom }}</strong></div>
+          <div class="summary-row"><span>Entreprise</span><strong>{{ detailStage.entreprise.nom }}</strong></div>
+          <div class="summary-row"><span>Sujet</span><strong>{{ detailStage.sujet }}</strong></div>
+          <h3>Historique</h3>
+          <div class="timeline">
+            @for (suivi of detailSuivis; track suivi.id) {
+              <div class="timeline-item"><div><span class="badge">{{ suivi.type }}</span></div><p>{{ suivi.texte }}</p><small>{{ suivi.date || 'Sans date' }}</small></div>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+}
+}

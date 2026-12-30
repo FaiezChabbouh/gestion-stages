@@ -116,6 +116,7 @@ public class GlobalExceptionHandler {
         String title = switch (status) {
             case BAD_REQUEST -> "Requete invalide";
             case FORBIDDEN -> "Action interdite";
+            case UNAUTHORIZED -> "Connexion refusee";
             case NOT_FOUND -> "Ressource inexistante";
             default -> "Erreur";
         };
