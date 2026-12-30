@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: gestion-stages-mysql
+    environment:
+      MYSQL_DATABASE: gestion_stages
+      MYSQL_USER: gestion
+      MYSQL_PASSWORD: gestion
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -proot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  app:
+    build: .
+    container_name: gestion-stages-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      MYSQL_URL: jdbc:mysql://mysql:3306/gestion_stages?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      MYSQL_USER: gestion
+      MYSQL_PASSWORD: gestion
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: gestion-stages-frontend
+    depends_on:
+      app:
+        condition: service_started
+    ports:
+      - "4200:80"
+
+volumes:
+  mysql_data:
